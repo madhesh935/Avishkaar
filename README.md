@@ -97,6 +97,12 @@ District-level crime and officer figures with an AI risk heatmap.
 
 ![Risk heatmap](docs/screenshots/08-heatmap.png)
 
+### Timeline and movement
+
+The replay timeline and movement map together on one page.
+
+![Timeline and movement](docs/screenshots/09-timeline.png)
+
 ## Tech stack and architecture
 
 | Layer | Technology |

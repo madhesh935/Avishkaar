@@ -73,6 +73,12 @@ The 18-step investigation roadmap built from CCTV, phone, GPS, forensic and witn
 
 ![Case workspace: Timeline Replay](docs/screenshots/04-case-timeline-replay.png)
 
+### Case workspace: Movement Map
+
+Victim and suspect routes on a map with time-stamped points.
+
+![Case workspace: Movement Map](docs/screenshots/05-case-movement-map.png)
+
 ## Tech stack and architecture
 
 | Layer | Technology |

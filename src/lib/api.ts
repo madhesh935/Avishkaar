@@ -149,3 +149,64 @@ export function predictPMI(data: PMIRequest): Promise<PMIResponse> {
     body: JSON.stringify(data),
   });
 }
+
+// ── Clock drift analyzer ───────────────────────────────────────────────────
+
+export interface DriftSource {
+  source: string;
+  event_count: number;
+  anchor_count: number;
+  offset_seconds: number;
+  drift_rate_s_per_hour: number;
+  confidence: number;
+  hops_from_reference: number | null;
+  compared_to: string | null;
+  status: "reference" | "in_sync" | "minor_drift" | "significant_drift" | "unanchored";
+}
+
+export interface DriftAnchor {
+  method: "location" | "stated" | "reference";
+  source_a: string;
+  event_a: string;
+  time_a: string;
+  source_b: string;
+  event_b: string;
+  time_b: string;
+  offset_seconds: number;
+  weight: number;
+  note: string;
+}
+
+export interface DriftConflict {
+  event: string;
+  source: string;
+  logged_time: string;
+  cited_time: string;
+  difference_seconds: number;
+  note: string;
+}
+
+export interface DriftCorrectedEvent {
+  id: string;
+  source: string;
+  title: string;
+  logged_time: string;
+  corrected_time: string;
+  day_offset: number;
+  shift_seconds: number;
+}
+
+export interface ClockDriftResponse {
+  case_id: string;
+  reference_source: string;
+  summary: string;
+  sources: DriftSource[];
+  anchors: DriftAnchor[];
+  conflicts: DriftConflict[];
+  corrected_events: DriftCorrectedEvent[];
+  order_changes: { id: string; title: string; source: string; logged_position: number; corrected_position: number }[];
+}
+
+export function fetchClockDrift(caseId: string): Promise<ClockDriftResponse> {
+  return apiFetch<ClockDriftResponse>(`/api/cases/${encodeURIComponent(caseId)}/clock-drift`);
+}

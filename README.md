@@ -67,6 +67,12 @@ Autopsy visualisation with organ damage, injury table and the post-mortem interv
 
 ![Case workspace: Forensic Body](docs/screenshots/03-case-forensic-body.png)
 
+### Case workspace: Timeline Replay
+
+The 18-step investigation roadmap built from CCTV, phone, GPS, forensic and witness events.
+
+![Case workspace: Timeline Replay](docs/screenshots/04-case-timeline-replay.png)
+
 ## Tech stack and architecture
 
 | Layer | Technology |

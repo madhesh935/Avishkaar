@@ -7,9 +7,11 @@ import { TimelineReplay } from "@/components/aegis/TimelineReplay";
 import { MovementMap } from "@/components/aegis/MovementMap";
 import { AutopsyPanel } from "@/components/aegis/AutopsyPanel";
 import { Copilot } from "@/components/aegis/Copilot";
+import { VideoGraphPanel } from "@/components/aegis/VideoGraphPanel";
+import { GenerateReportButton } from "@/components/aegis/GenerateReportButton";
 // import { WhatIfPanel } from "@/components/aegis/WhatIfPanel";
 import { cases, similarCases, evidenceVault } from "@/data/data";
-import { ChevronLeft, GitBranch, Layers, ShieldAlert } from "lucide-react";
+import { ChevronLeft, GitBranch, Layers, Share2, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import { ReactFlowProvider } from "reactflow";
 
@@ -26,7 +28,7 @@ export const Route = createFileRoute("/cases/$caseId")({
 function CaseWorkspace() {
   const { caseId } = Route.useParams();
   const c = cases.find((x) => x.id === caseId) ?? cases[0];
-  const [tab, setTab] = useState<  "timeline" | "autopsy" | "movement " | "graph">("autopsy");
+  const [tab, setTab] = useState<"timeline" | "autopsy" | "movement" | "vgraph" | "graph">("autopsy");
 
   return (
     <Shell>
@@ -43,6 +45,7 @@ function CaseWorkspace() {
             </div>
             <h1 className="text-xl font-semibold text-gradient">{c.title}</h1>
           </div>
+          <GenerateReportButton caseId={c.id} />
           <div className="flex items-center gap-3">
             <div className="text-right">
               <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Lead Suspect Conf.</div>
@@ -67,6 +70,7 @@ function CaseWorkspace() {
             { id: "autopsy",  label: "Forensic Body",          icon: Layers },
             { id: "timeline", label: "Timeline Replay",        icon: Layers },
             { id: "movement", label: "Movement Map",           icon: Layers },
+            { id: "vgraph",   label: "Video Analysis",         icon: Share2 },
             { id: "graph",    label: "Living Evidence Canvas", icon: GitBranch },
           ] as const).map((t) => (
             <button
@@ -103,6 +107,7 @@ function CaseWorkspace() {
             )}
             {tab === "timeline" && <TimelineReplay />}
             {tab === "movement" && <MovementMap />}
+            {tab === "vgraph" && <VideoGraphPanel caseId={c.id} />}
             {tab === "autopsy" && <AutopsyPanel />}
 
             {/* Always-visible secondary insights */}

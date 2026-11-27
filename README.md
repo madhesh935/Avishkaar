@@ -91,6 +91,12 @@ Interactive knowledge graph of evidence, suspects and witnesses, with the AI hyp
 
 ![Case workspace: Living Evidence Canvas](docs/screenshots/07-case-evidence-canvas.png)
 
+### Risk heatmap
+
+District-level crime and officer figures with an AI risk heatmap.
+
+![Risk heatmap](docs/screenshots/08-heatmap.png)
+
 ## Tech stack and architecture
 
 | Layer | Technology |

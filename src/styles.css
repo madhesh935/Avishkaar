@@ -120,6 +120,16 @@
     height: 100%;
   }
 
+  /* Hide scrollbars everywhere; scrolling (wheel, touch, keyboard) still works. */
+  * {
+    scrollbar-width: none; /* Firefox, Chromium 121+ */
+    -ms-overflow-style: none; /* legacy Edge */
+  }
+  *::-webkit-scrollbar {
+    display: none; /* older Chromium / Safari */
+  }
+
+
   body {
     background: var(--color-background);
     color: var(--color-foreground);

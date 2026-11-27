@@ -128,3 +128,47 @@ npm run lint             # ESLint
 npx tsc --noEmit         # type-check
 python backend/train_model.py   # retrain the PMI model from the CSV dataset
 ```
+
+## API reference
+
+Base URL `http://127.0.0.1:8000`. Interactive documentation is served at `/docs`.
+
+### Cases and evidence
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/stats` | Dashboard statistics. |
+| GET | `/api/autopsies?limit=&skip=` | Page through the autopsy dataset. |
+| GET | `/api/autopsy/{cpr_number}` | One autopsy record. |
+| GET | `/api/cases/{case_id}/timeline` | Time-ordered investigation events. |
+| GET | `/api/cases/{case_id}/movement` | GPS route points. |
+| GET | `/api/search?query=&n_results=` | Semantic evidence search (ChromaDB). |
+
+### Post-mortem interval
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/pmi/predict` | Body: `Age, Sex, Height, Weight, Putrefaction, Putre_level, Rigor Mortis, Livor Mortis, Algor Mortis, Stomach Contents, Vitreous Potassium, Entomology`. Returns `predicted_pmi_hours`, `confidence_score`, per-factor `explanation`. |
+| POST | `/api/pmi/train` | Retrain the model in the background. |
+
+### CCTV frame analysis
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/cctv/health` | Module status and OpenCV version. |
+| POST | `/api/cctv/analyze` | Multipart `file`; query `max_frames` (10-2000), `interval` (0.5-10 s). Returns timestamped frame descriptions. |
+| POST | `/api/cctv/analyze/raw` | Same, but returns only the raw JSON array. |
+
+### Clock drift and reports
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/cases/{case_id}/clock-drift?reference=` | Detected anchors, per-source clock offset and confidence, statement/log conflicts, corrected timeline. |
+| GET | `/api/cases/{case_id}/report?format=pdf\|json&title=&fir=&district=&officer=&type=&status=` | Forensic report as a downloadable PDF (default) or JSON. |
+
+### Video knowledge graph
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/vgraph/jobs` | Multipart `file`, `case_id`; optional `start_time` (ISO date-time), `model` (`s` accurate, `n` fast), `max_seconds`. Returns `job_id`. |
+| GET | `/api/vgraph/jobs?case_id=` | List analyses. |
+| GET | `/api/vgraph/jobs/{id}` | Status, stage and progress. |
+| GET | `/api/vgraph/jobs/{id}/graph` | Entities, events (timeline), relations, identity links and the exportable node/edge graph. |
+| GET | `/api/vgraph/jobs/{id}/frame?t=` | The video frame nearest to time `t` with tracked entities outlined (JPEG). |
+| GET | `/api/vgraph/jobs/{id}/thumb/{entity_id}` | Best thumbnail of a tracked entity. |
+| DELETE | `/api/vgraph/jobs/{id}` | Delete an analysis and its stored video. |

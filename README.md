@@ -109,6 +109,12 @@ Live alerts across cases and the list of contradictions detected between evidenc
 
 ![Alerts](docs/screenshots/10-alerts.png)
 
+### AEGIS copilot
+
+A briefing chat for a case, with one-click prompts such as strongest suspect, CCTV anomaly, movement replay and contradictions.
+
+![AEGIS copilot](docs/screenshots/11-copilot.png)
+
 ## Tech stack and architecture
 
 | Layer | Technology |

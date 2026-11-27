@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import case_router, cctv_router, pmi_router
+from routers import case_router, cctv_router, pmi_router, vgraph_router
+from services.video_graph import store as vgraph_store
 import logging
 
 # Configure logging
@@ -29,6 +30,7 @@ app.add_middleware(
 app.include_router(case_router.router, prefix="/api")
 app.include_router(pmi_router.router, prefix="/api/pmi", tags=["PMI Prediction"])
 app.include_router(cctv_router.router, prefix="/api/cctv", tags=["CCTV Analysis"])
+app.include_router(vgraph_router.router, prefix="/api/vgraph", tags=["Video Knowledge Graph"])
 
 @app.on_event("startup")
 async def startup_event():
@@ -36,6 +38,8 @@ async def startup_event():
     logger.info("  → Case management module: ACTIVE")
     logger.info("  → PMI prediction module: ACTIVE")
     logger.info("  → CCTV forensic analysis module: ACTIVE")
+    logger.info("  → Video knowledge graph module: ACTIVE")
+    vgraph_store.fail_stale_jobs()
 
     # Auto-load PMI model on startup
     try:

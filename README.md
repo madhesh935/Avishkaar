@@ -73,3 +73,58 @@ flowchart LR
 ```
 
 The Vite dev server proxies `/api` to `http://127.0.0.1:8000`, so the frontend only ever talks to its own origin.
+
+## Getting started
+
+### Prerequisites
+- Node.js 20+ (or Bun) and npm
+- Python 3.11+ (developed on 3.14)
+- About 2 GB of disk for Python packages (PyTorch is pulled in by Ultralytics)
+
+### 1. Install
+
+```bash
+# frontend
+npm install
+
+# backend
+cd backend
+python -m venv .venv
+.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 2. Run
+
+```bash
+# terminal 1 - API on http://127.0.0.1:8000  (interactive docs at /docs)
+cd backend
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+
+# terminal 2 - web app on http://localhost:8080
+npm run dev
+```
+
+Open <http://localhost:8080>. The first video analysis downloads the YOLO weights (about 22 MB) into `backend/data/models/`; later runs reuse them.
+
+### 3. Try the video analysis
+
+1. Open a case (for example **C-2041**) and choose the **Video Analysis** tab.
+2. Click **Add CCTV & Log Data**, drop in a video, and optionally enter the clock time the camera showed when the video started.
+3. Wait for the analysis (a 30-second clip takes roughly a minute on a laptop CPU).
+4. Explore the result:
+   - **Graph** (right): people, items and vehicles as nodes, relations as labelled edges. Hover or click a person to highlight their links; click a relation to see the evidence frame.
+   - **Timeline** (left): events in order. Click one to see the annotated video frame, its confidence and, if you gave a start time, the clock time.
+   - **Clock drift** (left, top): how far the camera's clock is from the other evidence sources, with an option to show corrected clock times.
+   - **Export** downloads the whole graph as JSON.
+
+> Tip: any ordinary video with people works, but the camera should be reasonably steady and people should be visible for more than about one second to be tracked.
+
+### Other commands
+
+```bash
+npm run build            # production build
+npm run lint             # ESLint
+npx tsc --noEmit         # type-check
+python backend/train_model.py   # retrain the PMI model from the CSV dataset
+```

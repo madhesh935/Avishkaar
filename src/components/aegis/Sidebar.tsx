@@ -30,7 +30,13 @@ export function Sidebar() {
         {items.map(({ to, label, icon: Icon }) => {
           const active = to === "/" ? path === "/" : path.startsWith(to.split("/").slice(0,2).join("/"));
           return (
-            <Link key={to} to={to} className="group relative">
+            <Link
+              key={to}
+              {...(to.startsWith("/cases/")
+                ? { to: "/cases/$caseId" as const, params: { caseId: to.split("/")[2] } }
+                : { to: to as "/" })}
+              className="group relative"
+            >
               <motion.div
                 whileHover={{ scale: 1.08 }}
                 whileTap={{ scale: 0.95 }}

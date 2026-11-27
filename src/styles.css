@@ -129,6 +129,15 @@
     display: none; /* older Chromium / Safari */
   }
 
+  /* Native <select> popups: transparent selects otherwise get a white list under light text. */
+  select {
+    color-scheme: dark;
+  }
+  select option,
+  select optgroup {
+    background-color: var(--color-popover);
+    color: var(--color-popover-foreground);
+  }
 
   body {
     background: var(--color-background);

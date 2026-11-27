@@ -172,3 +172,27 @@ Base URL `http://127.0.0.1:8000`. Interactive documentation is served at `/docs`
 | GET | `/api/vgraph/jobs/{id}/frame?t=` | The video frame nearest to time `t` with tracked entities outlined (JPEG). |
 | GET | `/api/vgraph/jobs/{id}/thumb/{entity_id}` | Best thumbnail of a tracked entity. |
 | DELETE | `/api/vgraph/jobs/{id}` | Delete an analysis and its stored video. |
+
+## How the analysis modules work
+
+### Clock-drift analyser (`backend/services/clock_drift.py`)
+Every device keeps its own clock. The analyser estimates how far each one is from a reference clock **without anyone marking anchor events by hand**:
+
+1. **Detect anchors** (records from two sources describing the same moment) three ways: shared place names between a timeline event and a GPS point; an event whose own text states a time; and a sentence that cites a time for another source's event.
+2. **Estimate offsets** per source as a robust weighted median of the anchor differences (outliers rejected), propagated from the most trusted reference clock. Sources with no anchors are reported as "unanchored" and left uncorrected.
+3. **Separate clocks from claims.** Times cited in human statements are never used to move a clock. They are listed as possible statement/log conflicts for review.
+
+Sign convention: `offset = source clock - reference clock`, so a negative offset means the source runs behind. The analyser currently runs on the bundled demo case data (`backend/services/data_generator.py`); plug your own sources in there.
+
+### Forensic PDF report (`backend/services/report_generator.py`)
+Builds a structured report from the timeline, findings, GPS movement and the clock-drift result, then renders it with ReportLab: executive summary, findings, event timeline (logged versus drift-corrected times), movement, clock drift, hypotheses and contradictions, and a limitations note. A SHA-256 fingerprint of the content makes later edits detectable.
+
+### Video knowledge graph (`backend/services/video_graph/`)
+| Stage | Module | What happens |
+|---|---|---|
+| 1. Detect and track | `detect.py` | YOLOv8 + ByteTrack find people, bags (backpack, handbag, suitcase) and vehicles. Camera motion is estimated from background features so a hand-held camera does not look like people moving. A best thumbnail and a clothing-colour signature (hue, saturation **and** brightness) are kept per person. |
+| 2. Clean tracks | `tracks.py` | Drops brief noise tracks and re-joins the fragments a tracker produces for one person after occlusion, using position continuity and clothing colour. Merging is conservative: a wrong merge fuses two people, which is worse than a split. Long-gap look-alikes are reported as "possibly the same person" **links** instead of being merged. |
+| 3. Derive events | `events.py` | Appears, leaves, stands still, loiters, runs; meets, walks together, follows (the same path a few seconds behind); carries, hands over, leaves an item behind, unattended item; enters, exits or rides a vehicle. Distances use on-screen body size, so they work at any camera distance and are only rough metre estimates. |
+| 4. Build the graph | `graph.py` | Entities, a time-ordered event list, aggregated relations, and a node/edge export (`aegis.video-graph/1`) with provenance (video SHA-256, frame range) on every event. |
+
+Confidence is a heuristic score (detector confidence x how long and how clearly the situation holds), **not** a calibrated probability.

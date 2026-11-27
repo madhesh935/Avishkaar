@@ -85,6 +85,12 @@ A video turned into a knowledge graph of the people in it, a clickable timeline 
 
 ![Case workspace: Video Analysis](docs/screenshots/06-case-video-analysis.png)
 
+### Case workspace: Living Evidence Canvas
+
+Interactive knowledge graph of evidence, suspects and witnesses, with the AI hypothesis engine and detected contradictions.
+
+![Case workspace: Living Evidence Canvas](docs/screenshots/07-case-evidence-canvas.png)
+
 ## Tech stack and architecture
 
 | Layer | Technology |

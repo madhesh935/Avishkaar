@@ -61,6 +61,12 @@ Every investigation with district, type, severity, AI confidence and the investi
 
 ![All cases](docs/screenshots/02-cases.png)
 
+### Case workspace: Forensic Body
+
+Autopsy visualisation with organ damage, injury table and the post-mortem interval, after loading a report.
+
+![Case workspace: Forensic Body](docs/screenshots/03-case-forensic-body.png)
+
 ## Tech stack and architecture
 
 | Layer | Technology |

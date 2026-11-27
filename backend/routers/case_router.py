@@ -1,6 +1,9 @@
-from fastapi import APIRouter, HTTPException
+from typing import Optional
+from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import Response
 from services.autopsy_service import autopsy_service
 from services.data_generator import generate_timeline, generate_movement
+from services import clock_drift, report_generator
 
 router = APIRouter()
 
@@ -86,3 +89,40 @@ def search_evidence(query: str, n_results: int = 5):
         return {"query": query, "results": formatted_results}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/cases/{case_id}/clock-drift")
+def get_clock_drift(case_id: str, reference: Optional[str] = Query(None, description="Force a reference clock (gps, cctv, phone, financial)")):
+    """
+    Clock Drift Analyzer: auto-detects anchor events across evidence sources, estimates each
+    source's clock offset from a reference clock, and returns a drift-corrected timeline.
+    """
+    return clock_drift.analyze(case_id, reference=reference)
+
+
+@router.get("/cases/{case_id}/report")
+def get_case_report(
+    case_id: str,
+    format: str = Query("pdf", pattern="^(pdf|json)$"),
+    title: Optional[str] = None,
+    fir: Optional[str] = None,
+    district: Optional[str] = None,
+    officer: Optional[str] = None,
+    type: Optional[str] = None,
+    status: Optional[str] = None,
+):
+    """
+    Automated Forensic Report: assembles timeline, findings, movement, clock-drift analysis and
+    AI hypotheses for a case. `format=pdf` (default) returns a downloadable PDF; `json` the raw content.
+    """
+    report = report_generator.build_report(
+        case_id, {"title": title, "fir": fir, "district": district, "officer": officer, "type": type, "status": status}
+    )
+    if format == "json":
+        return report
+    pdf = report_generator.render_pdf(report)
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="AEGIS-{case_id}-forensic-report.pdf"'},
+    )

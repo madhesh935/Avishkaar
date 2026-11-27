@@ -55,6 +55,12 @@ Statistics, the Tamil Nadu risk heatmap, the live investigation feed and the tab
 
 ![Command dashboard](docs/screenshots/01-dashboard.png)
 
+### All cases
+
+Every investigation with district, type, severity, AI confidence and the investigating officer.
+
+![All cases](docs/screenshots/02-cases.png)
+
 ## Tech stack and architecture
 
 | Layer | Technology |

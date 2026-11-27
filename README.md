@@ -44,3 +44,32 @@ Design principles:
 - **Clock-drift analyser.** Finds matching events across evidence sources automatically and estimates how far each device clock is off, with a corrected timeline and a list of statement-versus-log conflicts.
 - **Forensic PDF report.** One click produces a case report (summary, findings, timeline with logged and corrected times, movement, clock drift, hypotheses, limitations) with a SHA-256 content fingerprint and a sign-off line.
 - **Video knowledge graph.** YOLO detection and ByteTrack tracking turn a video into people, carried items and vehicles, then derive events (meetings, walking together, following, carrying, hand-overs, left-behind items, vehicle entry and exit) and relations, each with a confidence score and the source frame.
+
+## Tech stack and architecture
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, TanStack Start / Router / Query, Vite 7, TypeScript, Tailwind CSS 4, Radix UI, Framer Motion |
+| Visualisation | React Flow (knowledge graphs), Leaflet (maps), Recharts (charts) |
+| Backend | FastAPI, Pydantic, Uvicorn |
+| Data and ML | pandas, scikit-learn (PMI model), ChromaDB (evidence search) |
+| Computer vision | OpenCV, Ultralytics YOLOv8 + ByteTrack (people / item / vehicle tracking) |
+| Reports | ReportLab (PDF) |
+| Deployment | Cloudflare Workers configuration (`wrangler.jsonc`) for the frontend; the API is a standard Python service |
+
+```mermaid
+flowchart LR
+  B["Browser<br/>React + TanStack Start"] -->|"/api/*  (Vite proxy)"| A["FastAPI :8000"]
+  A --> C["case_router<br/>stats, timeline, movement,<br/>clock-drift, report"]
+  A --> P["pmi_router<br/>predict, train"]
+  A --> V["cctv_router<br/>frame analysis"]
+  A --> G["vgraph_router<br/>video knowledge graph"]
+  C --> D1["clock_drift.py"]
+  C --> D2["report_generator.py"]
+  P --> M["models/pmi_model.pkl"]
+  A --> S["autopsy_service<br/>dataset/forensic_autopsy_3000.csv"]
+  A --> E["chroma_db<br/>evidence search"]
+  G --> Y["video_graph<br/>detect, tracks, events, graph"]
+```
+
+The Vite dev server proxies `/api` to `http://127.0.0.1:8000`, so the frontend only ever talks to its own origin.

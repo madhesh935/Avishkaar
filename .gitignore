@@ -36,3 +36,6 @@ __pycache__/
 *.pyc
 *.pkl
 
+
+# generated job data, uploaded videos, model weights, sample/test videos
+backend/data/

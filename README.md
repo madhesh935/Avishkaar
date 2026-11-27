@@ -196,3 +196,23 @@ Builds a structured report from the timeline, findings, GPS movement and the clo
 | 4. Build the graph | `graph.py` | Entities, a time-ordered event list, aggregated relations, and a node/edge export (`aegis.video-graph/1`) with provenance (video SHA-256, frame range) on every event. |
 
 Confidence is a heuristic score (detector confidence x how long and how clearly the situation holds), **not** a calibrated probability.
+
+## Testing, accuracy and known limitations
+
+```bash
+python backend/test_video_graph.py   # 27 checks on synthetic scenes with known answers
+npx tsc --noEmit                     # frontend type-check
+python backend/test_cctv.py          # CCTV endpoint smoke test (needs the API running)
+```
+
+**Event logic tests.** `test_video_graph.py` builds synthetic scenes with pixel noise and known answers and checks both detections and silences: people walking together, one following another about 2 s behind, loitering, a meeting, a bag carried then left behind, a hand-over, entering and exiting a car, re-joining a person's fragments, and negative controls that must produce nothing (crossing strangers, different depths, a lone walker, a bystander near a car).
+
+**Real-video check.** On a public 29-second clip of an office (two people, filmed hand-held), the pipeline found both people, reported two real meetings that were confirmed frame by frame, and linked the repeat appearances of each person as "possibly the same person" without ever merging the two people. It showed one person as several separate tracks, which is the intended conservative behaviour. This is a small evaluation, not a benchmark.
+
+**Known limitations**
+- Carrying, hand-over and vehicle events are verified on synthetic scenes only; they have not been validated on real footage.
+- People are anonymous tracks. The same person can appear as several entities, and rarely one track can mix two people in a crowd.
+- Distances are rough estimates from body size and assume similar depth. Heights and speeds are not reported.
+- Detection runs on the CPU; long videos take proportionally longer.
+- The clock-drift analyser and PDF report currently read the bundled demo case data.
+- Cases, hypotheses and the evidence graph on the dashboard are demo data.

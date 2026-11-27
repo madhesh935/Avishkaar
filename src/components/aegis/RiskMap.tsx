@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import L from "leaflet";
+import type L from "leaflet";
 import { heatmapZones } from "@/data/data";
 import { useDistrictFilter } from "@/contexts/DistrictFilterContext";
 import { MapInteractChrome } from "@/components/aegis/MapInteractChrome";
@@ -23,27 +23,33 @@ export function RiskMap() {
 
   useEffect(() => {
     if (!ref.current) return;
-
-    const map = L.map(ref.current, {
+    const container = ref.current;
+    let cancelled = false;
+    let map: L.Map | null = null;
+    // Leaflet touches `window` at import time, so load it client-side only (SSR-safe).
+    import("leaflet").then(({ default: Lf }) => {
+    if (cancelled) return;
+    const m0 = Lf.map(container, {
       center: TN_OVERVIEW,
       zoom: TN_ZOOM,
       scrollWheelZoom: true,
       zoomControl: false,
       attributionControl: false,
     });
-    mapRef.current = map;
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+    map = m0;
+    mapRef.current = m0;
+    Lf.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(m0);
 
     zones.forEach((z) => {
       const r = 8 + (z.risk / 100) * 22;
       const color = z.risk > 80 ? "#ff4d6d" : z.risk > 60 ? "#ffb454" : "#5fd4ff";
-      const m = L.circleMarker([z.lat, z.lng], {
+      const m = Lf.circleMarker([z.lat, z.lng], {
         radius: r,
         color,
         fillColor: color,
         fillOpacity: districtFilter ? 0.5 : 0.35,
         weight: districtFilter ? 3 : 2,
-      }).addTo(map);
+      }).addTo(m0);
       m.bindTooltip(
         `<div style="font-size:11px"><b>${z.district}</b><br/>Crimes: ${z.crimes}<br/>Risk: ${z.risk}<br/>Officers: ${z.officers}</div>`,
         { direction: "top" },
@@ -51,19 +57,22 @@ export function RiskMap() {
     });
 
     if (zones.length === 1) {
-      map.setView([zones[0].lat, zones[0].lng], 9);
+      m0.setView([zones[0].lat, zones[0].lng], 9);
     } else if (zones.length > 1) {
-      const bounds = L.latLngBounds(
+      const bounds = Lf.latLngBounds(
         zones.map((z) => [z.lat, z.lng] as [number, number]),
       );
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: districtFilter ? 10 : 8 });
+      m0.fitBounds(bounds, { padding: [40, 40], maxZoom: districtFilter ? 10 : 8 });
     } else {
-      map.setView(TN_OVERVIEW, TN_ZOOM);
+      m0.setView(TN_OVERVIEW, TN_ZOOM);
     }
 
+    });
+
     return () => {
+      cancelled = true;
       mapRef.current = null;
-      map.remove();
+      map?.remove();
     };
   }, [districtFilter, zones]);
 

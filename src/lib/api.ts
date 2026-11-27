@@ -210,3 +210,24 @@ export interface ClockDriftResponse {
 export function fetchClockDrift(caseId: string): Promise<ClockDriftResponse> {
   return apiFetch<ClockDriftResponse>(`/api/cases/${encodeURIComponent(caseId)}/clock-drift`);
 }
+
+// ── Forensic report (PDF) ──────────────────────────────────────────────────
+
+export interface ReportMeta {
+  title?: string;
+  fir?: string;
+  district?: string;
+  officer?: string;
+  type?: string;
+  status?: string;
+}
+
+/** Fetches the generated PDF and returns it as a Blob (caller triggers the download). */
+export async function fetchCaseReportPdf(caseId: string, meta: ReportMeta = {}): Promise<Blob> {
+  const qs = new URLSearchParams({ format: "pdf" });
+  for (const [k, v] of Object.entries(meta)) if (v) qs.set(k, v);
+  const path = `/api/cases/${encodeURIComponent(caseId)}/report?${qs}`;
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(`API ${path} → ${res.status}: ${await res.text().catch(() => res.statusText)}`);
+  return res.blob();
+}

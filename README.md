@@ -103,6 +103,12 @@ The replay timeline and movement map together on one page.
 
 ![Timeline and movement](docs/screenshots/09-timeline.png)
 
+### Alerts
+
+Live alerts across cases and the list of contradictions detected between evidence sources.
+
+![Alerts](docs/screenshots/10-alerts.png)
+
 ## Tech stack and architecture
 
 | Layer | Technology |

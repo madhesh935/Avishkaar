@@ -115,6 +115,12 @@ A briefing chat for a case, with one-click prompts such as strongest suspect, CC
 
 ![AEGIS copilot](docs/screenshots/11-copilot.png)
 
+### Reports
+
+Operational reports, district anomaly charts and the forensic report generator.
+
+![Reports](docs/screenshots/12-reports.png)
+
 ## Tech stack and architecture
 
 | Layer | Technology |

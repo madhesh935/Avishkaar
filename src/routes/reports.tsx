@@ -12,6 +12,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cases, districts } from "@/data/data";
+import { GenerateReportButton } from "@/components/aegis/GenerateReportButton";
+import { useState } from "react";
 import {
   Bar,
   BarChart,
@@ -44,6 +46,7 @@ function downloadJson(filename: string, data: unknown) {
 export const Route = createFileRoute("/reports")({
   head: () => ({ meta: [{ title: "Reports — AEGIS" }, { name: "description", content: "Forensic intelligence reports." }] }),
   component: () => {
+    const [reportCaseId, setReportCaseId] = useState(cases[0]?.id ?? "");
     const totalCases = cases.length;
     const flaggedCases = cases.filter((c) => c.flagged);
     const criticalCases = cases.filter((c) => c.severity === "critical");
@@ -79,7 +82,20 @@ export const Route = createFileRoute("/reports")({
                 Operational snapshot across cases, flags, and district-level anomalies (last 14 days).
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-start gap-2">
+              <select
+                aria-label="Case for forensic report"
+                value={reportCaseId}
+                onChange={(e) => setReportCaseId(e.target.value)}
+                className="h-9 rounded-md border border-border/60 bg-secondary/40 px-2 text-sm"
+              >
+                {cases.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.id} — {c.title}
+                  </option>
+                ))}
+              </select>
+              <GenerateReportButton caseId={reportCaseId} />
               <Button
                 variant="secondary"
                 onClick={() => downloadJson("aegis-report.json", { generatedAt: new Date().toISOString(), trend, districtData, cases })}

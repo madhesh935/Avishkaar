@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import L from "leaflet";
+import type L from "leaflet";
 import { motion, AnimatePresence } from "framer-motion";
 import { Upload, X, Loader2, CheckCircle, ChevronRight, MapPin } from "lucide-react";
 import { heatmapZones, movementPath } from "@/data/data";
@@ -10,31 +10,31 @@ import { cn } from "@/lib/utils";
 
 const MOVEMENT_DISTRICT = "Chennai";
 
-function buildMap(container: HTMLDivElement, points: MovementPoint[]) {
-  const map = L.map(container, {
+function buildMap(Lf: typeof L, container: HTMLDivElement, points: MovementPoint[]) {
+  const map = Lf.map(container, {
     center: [13.082, 80.275], zoom: 14,
     scrollWheelZoom: true, zoomControl: false, attributionControl: false,
   });
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+  Lf.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
 
   const victim  = points.filter(p => p.type === "victim");
   const suspect = points.filter(p => p.type === "suspect");
   const crime   = points.filter(p => p.type === "crime");
 
   if (victim.length > 1)
-    L.polyline(victim.map(p => [p.lat, p.lng] as [number, number]), {
+    Lf.polyline(victim.map(p => [p.lat, p.lng] as [number, number]), {
       color: "#5fd4ff", weight: 3, opacity: 0.9, dashArray: "6 6",
     }).addTo(map);
 
   if (suspect.length > 1)
-    L.polyline(suspect.map(p => [p.lat, p.lng] as [number, number]), {
+    Lf.polyline(suspect.map(p => [p.lat, p.lng] as [number, number]), {
       color: "#ff4d6d", weight: 3, opacity: 0.9,
     }).addTo(map);
 
   const colorMap: Record<string, string> = { victim: "#5fd4ff", suspect: "#ff4d6d", crime: "#f59e0b" };
   [...victim, ...suspect, ...crime].forEach(p => {
     const c = colorMap[p.type ?? "victim"] ?? "#ffffff";
-    L.circleMarker([p.lat, p.lng], { radius: 5, color: c, fillColor: c, fillOpacity: 0.9, weight: 2 })
+    Lf.circleMarker([p.lat, p.lng], { radius: 5, color: c, fillColor: c, fillOpacity: 0.9, weight: 2 })
       .bindTooltip(`${p.label} · ${p.time}`, { direction: "top" }).addTo(map);
   });
 
@@ -43,7 +43,7 @@ function buildMap(container: HTMLDivElement, points: MovementPoint[]) {
 
 function legacyToPoints(path: typeof movementPath): MovementPoint[] {
   return path.map(p => ({
-    lat: p.lat, lng: p.lng, label: p.action, time: p.t,
+    lat: p.lat, lng: p.lng, label: p.who, time: p.t,
     type: p.who === "victim" ? "victim" : "suspect",
   }));
 }
@@ -230,17 +230,24 @@ export function MovementMap() {
 
   useEffect(() => {
     if (!ref.current) return;
-    const effectivePoints = (showReplay && dataLoaded) ? points : [];
-    const map = buildMap(ref.current, effectivePoints);
-    mapRef.current = map;
+    const container = ref.current;
+    let cancelled = false;
+    let map: L.Map | null = null;
+    // Leaflet touches `window` at import time, so load it client-side only (SSR-safe).
+    import("leaflet").then(({ default: Lf }) => {
+      if (cancelled) return;
+      const effectivePoints = (showReplay && dataLoaded) ? points : [];
+      map = buildMap(Lf, container, effectivePoints);
+      mapRef.current = map;
 
-    if (!showReplay && districtFilter) {
-      const z = heatmapZones.find(x => x.district === districtFilter);
-      if (z) map.setView([z.lat, z.lng], 11);
-      else map.setView([11.1271, 78.6569], 6);
-    }
+      if (!showReplay && districtFilter) {
+        const z = heatmapZones.find(x => x.district === districtFilter);
+        if (z) map.setView([z.lat, z.lng], 11);
+        else map.setView([11.1271, 78.6569], 6);
+      }
+    });
 
-    return () => { mapRef.current = null; map.remove(); };
+    return () => { cancelled = true; mapRef.current = null; map?.remove(); };
   }, [points, showReplay, districtFilter, dataLoaded]);
 
   async function handleFile(file: File) {

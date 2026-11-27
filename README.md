@@ -45,6 +45,16 @@ Design principles:
 - **Forensic PDF report.** One click produces a case report (summary, findings, timeline with logged and corrected times, movement, clock drift, hypotheses, limitations) with a SHA-256 content fingerprint and a sign-off line.
 - **Video knowledge graph.** YOLO detection and ByteTrack tracking turn a video into people, carried items and vehicles, then derive events (meetings, walking together, following, carrying, hand-overs, left-behind items, vehicle entry and exit) and relations, each with a confidence score and the source frame.
 
+## Screenshots
+
+The interface is a dark, glass-style "command centre". All screenshots below are from the running application.
+
+### Command dashboard
+
+Statistics, the Tamil Nadu risk heatmap, the live investigation feed and the table of active investigations.
+
+![Command dashboard](docs/screenshots/01-dashboard.png)
+
 ## Tech stack and architecture
 
 | Layer | Technology |

@@ -121,6 +121,12 @@ Operational reports, district anomaly charts and the forensic report generator.
 
 ![Reports](docs/screenshots/12-reports.png)
 
+### Generated forensic PDF report
+
+First page of the automatically generated report, with the content fingerprint and sign-off line on the last page.
+
+![Generated forensic PDF report](docs/screenshots/13-pdf-report.png)
+
 ## Tech stack and architecture
 
 | Layer | Technology |

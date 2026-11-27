@@ -79,6 +79,12 @@ Victim and suspect routes on a map with time-stamped points.
 
 ![Case workspace: Movement Map](docs/screenshots/05-case-movement-map.png)
 
+### Case workspace: Video Analysis
+
+A video turned into a knowledge graph of the people in it, a clickable timeline with the annotated evidence frame, and the camera's clock drift (here 4 min 30 s behind) with corrected clock times.
+
+![Case workspace: Video Analysis](docs/screenshots/06-case-video-analysis.png)
+
 ## Tech stack and architecture
 
 | Layer | Technology |

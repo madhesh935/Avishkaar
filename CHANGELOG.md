@@ -1,6 +1,6 @@
 # Changelog
 
-The 53 commits below were added by [@madhesh935](https://github.com/madhesh935) from 27 Nov 2026 14:21 to 28 Nov 2026 08:30 (IST). They build on the original AEGIS base project, imported in the first commit and built earlier by MuthuTej, Lokith and PrrajanSaravanan; its full history is at https://github.com/MuthuTej/aegis-command.
+The 54 commits below were added by [@madhesh935](https://github.com/madhesh935) from 27 Nov 2026 14:21 to 28 Nov 2026 08:35 (IST). They build on the original AEGIS base project, included in the first commit and built earlier by the original project team (see the credits in the README).
 
 **Summary of the new work:** a clock-drift analyzer, a forensic PDF report generator, a video analysis module (people, items and vehicles turned into a knowledge graph with a timeline and relations), the Video Analysis tab with clock drift, fixes to the maps and styling, a test suite for the event logic, and the README with screenshots.
 
@@ -91,3 +91,4 @@ The 53 commits below were added by [@madhesh935](https://github.com/madhesh935) 
 | 28 Nov 08:21 | add the deployed demo link | [`f647d7d`](https://github.com/madhesh935/Avishkaar/commit/f647d7df33246f7f5b4e90d686242f8f8e801c7b) |
 | 28 Nov 08:23 | add a changelog of the new commits | [`e817141`](https://github.com/madhesh935/Avishkaar/commit/e817141d30db2c2bdfed6e740615b276a45ef885) |
 | 28 Nov 08:30 | refresh the changelog and credit the base project | [`36f4660`](https://github.com/madhesh935/Avishkaar/commit/36f46600a110993ac0bd8d95f9d8b373d399b04d) |
+| 28 Nov 08:35 | refresh the changelog links | [`68219c0`](https://github.com/madhesh935/Avishkaar/commit/68219c00132da48a78d2011b88522666b2a0f036) |

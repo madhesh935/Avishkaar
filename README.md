@@ -9,6 +9,8 @@
 ![OpenCV](https://img.shields.io/badge/OpenCV-5-5c3ee8?logo=opencv&logoColor=white)
 ![YOLO](https://img.shields.io/badge/YOLOv8-Ultralytics-111f68)
 
+### 🔗 Live demo: **<https://aegis-os-fykgazra.onslate.in/>**
+
 > **Demo data.** The eight cases on the dashboard (C-2041 to C-2048), their suspects, hypotheses and the evidence graph are **fictional demo data** (`src/data/data.ts`). The autopsy dataset and PMI model, the CCTV analyser, the clock-drift analyser, the PDF report generator and the video-analysis pipeline are real, working code.
 
 ## Why it exists
@@ -187,7 +189,7 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000
 npm run dev
 ```
 
-Open <http://localhost:8080>. The first video analysis downloads the YOLO weights (about 22 MB) into `backend/data/models/`; later runs reuse them.
+Open <http://localhost:8080>, or try the deployed demo at <https://aegis-os-fykgazra.onslate.in/>. The first video analysis downloads the YOLO weights (about 22 MB) into `backend/data/models/`; later runs reuse them.
 
 ### 3. Try the video analysis
 

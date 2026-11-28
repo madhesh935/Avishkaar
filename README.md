@@ -329,7 +329,6 @@ aegis-command/
 ├── dataset/                      # forensic_autopsy_3000.csv, gps_log_C2041.csv
 ├── models/                       # pmi_model.pkl
 ├── docs/screenshots/             # images used in this README
-├── release-notes/                # generated release notes
 └── .github/workflows/            # ReleaseIQ release-notes workflow
 ```
 

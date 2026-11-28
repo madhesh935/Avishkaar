@@ -11,6 +11,8 @@
 
 ### 🔗 Live demo: **<https://aegis-os-fykgazra.onslate.in/>**
 
+📜 **What was added on top of the base project:** see the [changelog](CHANGELOG.md).
+
 > **Demo data.** The eight cases on the dashboard (C-2041 to C-2048), their suspects, hypotheses and the evidence graph are **fictional demo data** (`src/data/data.ts`). The autopsy dataset and PMI model, the CCTV analyser, the clock-drift analyser, the PDF report generator and the video-analysis pipeline are real, working code.
 
 ## Why it exists
